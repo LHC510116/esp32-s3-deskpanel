@@ -63,7 +63,7 @@ LOG_DIR = os.path.join(HERE, "logs")
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_NAME = "ESP32S3Display"
 
-APP_TITLE = "ESP32-S3 副屏 v5.6"
+APP_TITLE = "ESP32-S3 副屏 v5.7"
 
 # ---------------------------------------------------------------- 配色
 # 深色侧栏 + 亮色内容区（Linear / Slack 那类布局）。所有颜色只在这里定义：
@@ -135,6 +135,10 @@ DEFAULT_CONFIG = {
     "invert": False,
     "adaptive": True,
     "theme_bg": "",
+    "look": "light",
+    "rot_deg": 0,
+    "win_w": 1220,
+    "win_h": 820,
 }
 
 
@@ -507,7 +511,7 @@ class App:
         self.lbl_foot1 = tk.Label(left, text="DeskPanel 桌面副屏", bg=C_PANEL,
                                   fg=C_SIDE_DIM, font=F_TINY, anchor="w")
         self.lbl_foot1.place(x=20, y=742, width=160, height=20)
-        self.lbl_foot2 = tk.Label(left, text="版本 v 5.6", bg=C_PANEL, fg=C_SIDE_DIM,
+        self.lbl_foot2 = tk.Label(left, text="版本 v 5.7", bg=C_PANEL, fg=C_SIDE_DIM,
                                   font=F_TINY, anchor="w")
         self.lbl_foot2.place(x=20, y=762, width=160, height=20)
 
@@ -1244,28 +1248,16 @@ class App:
         """主线程定时把按键队列里的动作取出来执行。"""
         if self._quitting:
             return
-        if not getattr(self, "_poll_seen", False):
-            self._poll_seen = True
-            try:
-                open("btn_debug.log","a",encoding="utf-8").write("poll started\n")
-            except Exception:
-                pass
+        self._poll_seen = True
         for _ in range(8):
             try:
                 action = self._btn_q.get_nowait()
             except queue.Empty:
                 break
             try:
-                open("btn_debug.log","a",encoding="utf-8").write("ACTION %s\n" % action)
+                self._handle_board_action(action)
             except Exception:
                 pass
-            try:
-                self._handle_board_action(action)
-            except Exception as _e:
-                try:
-                    open("btn_debug.log","a",encoding="utf-8").write("ACTION ERR %r\n" % (_e,))
-                except Exception:
-                    pass
         self.root.after(60, self._poll_btn_queue)
 
     def _btn_listen_loop(self):
@@ -1274,11 +1266,7 @@ class App:
         s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         try:
             s.bind(("0.0.0.0", 3334))
-        except OSError as _e:
-            try:
-                open("btn_debug.log","a",encoding="utf-8").write("bind fail: %r\n" % (_e,))
-            except Exception:
-                pass
+        except OSError:
             return
         s.settimeout(1.0)
         while not self._quitting:
@@ -1289,10 +1277,6 @@ class App:
             except OSError:
                 break
             text = data.decode("utf-8", "ignore")
-            try:
-                open("btn_debug.log","a",encoding="utf-8").write("recv %s: %r\n" % (addr, text[:60]))
-            except Exception:
-                pass
             if text.startswith("ESP32-BUTTON|"):
                 parts = text.split("|")
                 action = parts[1] if len(parts) > 1 else ""
@@ -2093,7 +2077,7 @@ class App:
 
     # ---------- 外观 ----------
     def toggle_look(self):
-        cur = self.cfg.get("look") or "dark"
+        cur = self.cfg.get("look") or "light"
         self.apply_look("light" if cur == "dark" else "dark")
 
     def apply_look(self, name, silent=False):

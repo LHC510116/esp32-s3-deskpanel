@@ -28,7 +28,7 @@ U = ctypes.windll.user32
 SW_MIN, SW_RESTORE = 6, 9
 HWND_TOPMOST = -1
 SWP_NOSIZE, SWP_NOZORDER = 0x0001, 0x0004
-TITLE = "ESP32-S3 副屏 v5.6"
+TITLE = "ESP32-S3 副屏 v5.7"
 PAGES = [("main", "连接与投屏"), ("theme", "主题工坊"),
          ("flash", "固件烧录"), ("sd", "TF 卡"), ("wall", "壁纸"),
          ("hid", "触摸板"), ("help", "使用说明")]
