@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 打包产物与临时目录
+build/
+dist/
+*.spec
+_shots/
+error.log
+*.log
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 本地配置（含自己的 IP，别提交）
+.ip_local

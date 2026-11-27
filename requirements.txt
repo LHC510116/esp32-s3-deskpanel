@@ -1,0 +1,7 @@
+# 上位机（Windows 端）依赖，Python 3.11 最稳
+pillow>=10.0
+pyserial>=3.5
+esptool>=4.7
+pystray>=0.19
+# 只有自己打包 exe 时才需要
+pyinstaller>=6.0
